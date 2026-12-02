@@ -5,6 +5,11 @@
       "dest": "/api/job-boardly-webhook.js"
     },
     {
+      "src": "/gtj-popup.js",
+      "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
+      "dest": "/gtj-popup.js"
+    },
+    {
       "src": "/gtj_consultants_globe.html",
       "has": [{"type": "host", "value": "consultants.globaltradejobs.com"}],
       "dest": "/gtj_consultants_globe.html"
