@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google Analytics (GA4) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-QND1VH835H"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-QND1VH835H');
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Global Trade Training Network — Customs & Trade Courses | GlobalTradeJobs</title>
@@ -454,6 +462,68 @@ $('filters-toggle').addEventListener('click', () => {
 });
 
 load();
+</script>
+<!-- Course click + More info tracking -->
+<script>
+(function () {
+  // Find the course card (provider, title, featured badge) for any element,
+  // including links inside the "More info" panel (id="d-N").
+  function cardInfo(el) {
+    var top = el.closest('.card-top');
+    if (!top) {
+      var panel = el.closest('[id^="d-"]');
+      var btn = panel && document.querySelector('[aria-controls="' + panel.id + '"]');
+      top = btn && btn.closest('.card-top');
+    }
+    if (!top) return null;
+    var p = top.querySelector('.provider');
+    var t = top.querySelector('h3');
+    return {
+      provider: p ? p.innerText.trim() : '(unknown)',
+      course: t ? t.innerText.trim() : '(unknown)',
+      featured: top.querySelector('.badge-feat') ? 'yes' : 'no'
+    };
+  }
+
+  document.addEventListener('click', function (e) {
+    if (typeof gtag !== 'function') return;
+
+    // "More info" dropdown: count opens only
+    var more = e.target.closest('.btn-more');
+    if (more) {
+      var info = cardInfo(more);
+      setTimeout(function () {
+        if (info && more.getAttribute('aria-expanded') === 'true') {
+          gtag('event', 'course_more_info', {
+            course_provider: info.provider,
+            course_name: info.course,
+            course_featured: info.featured
+          });
+        }
+      }, 0);
+      return;
+    }
+
+    // Outbound clicks to a provider's site
+    var a = e.target.closest('a[href]');
+    if (!a || a.protocol.indexOf('http') !== 0 || a.hostname === location.hostname) return;
+    var c = cardInfo(a);
+    if (!c) return;
+    var text = a.innerText || '';
+    var loc = /enroll/i.test(text) ? 'enroll'
+            : a.classList.contains('btn-navy') ? 'view_course'
+            : a.closest('h3') ? 'title'
+            : 'details_link';
+    gtag('event', 'course_click', {
+      course_provider: c.provider,
+      course_name: c.course,
+      course_featured: c.featured,
+      click_location: loc,
+      link_url: a.href,
+      transport_type: 'beacon'
+    });
+  }, true);
+})();
 </script>
 </body>
 </html>
