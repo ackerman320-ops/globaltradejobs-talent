@@ -20,6 +20,11 @@
       "dest": "/gtj-world-dots.svg"
     },
     {
+      "src": "/gtj-logos/(.*)",
+      "headers": {"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*"},
+      "dest": "/gtj-logos/$1"
+    },
+    {
       "src": "/gtj_consultants_globe.html",
       "has": [{"type": "host", "value": "consultants.globaltradejobs.com"}],
       "dest": "/gtj_consultants_globe.html"
