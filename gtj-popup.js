@@ -34,9 +34,29 @@
   // the visitor's next visit (a new browser session).
   // =====================================================
 
+  // ================== PAGES WITH NO POPUP ==================
+  // Employer and job-posting pages. A page is skipped when its path equals one
+  // of these or starts with one of them followed by "/".
+  var NO_POPUP_PATHS = [
+    "/employers",   // employer landing page
+    "/pricing",     // employer pricing
+    "/jobs/new",    // job posting form
+    "/employer",    // employer account: dashboard, posted jobs, billing, applications
+    "/checkout"     // checkout pages
+  ];
+  // =====================================================
+
   if (window.__gtjSpLoaded) return;          // never run twice on one page
   window.__gtjSpLoaded = true;
   try { if (window.top !== window.self) return; } catch (e) { return; } // skip inside iframes (globes)
+
+  // ---- skip employer / job-posting pages ----
+  var path = location.pathname.replace(/\/+$/, "").toLowerCase() || "/";
+  for (var p = 0; p < NO_POPUP_PATHS.length; p++) {
+    var np = NO_POPUP_PATHS[p];
+    if (path === np || path.indexOf(np + "/") === 0) return;
+  }
+  if (/[?&](session_id|checkout_session_id|checkout)=/i.test(location.search)) return; // payment return pages
 
   var list = SIGNUPS.filter(function (s) { return s && s.name; });
   if (!list.length) return;
@@ -104,6 +124,8 @@
     '@media (max-width:600px){#gtj-sp{left:10px;right:10px;bottom:10px;max-width:none}}';
 
   function start() {
+    // job posting form shown again after an error (its address is /jobs, like the job list)
+    if (document.querySelector('form[method="post"][action$="/jobs"], form[method="POST"][action$="/jobs"]')) return;
     var style = document.createElement("style");
     style.textContent = CSS;
     document.head.appendChild(style);
