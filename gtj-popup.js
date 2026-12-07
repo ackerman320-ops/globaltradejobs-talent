@@ -182,3 +182,52 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
   else start();
 })();
+
+/* ============================================================
+   Employer link on job pages (globaltradejobs.com/jobs/<job>).
+   Adds "Hiring for a role like this? Post a job ->" under the
+   Apply card, linking to /employers. Clicks are sent to GA4 as
+   the event "employer_link_click".
+   ============================================================ */
+(function () {
+  if (window.self !== window.top) return;
+  if (location.hostname.replace(/^www\./, "") !== "globaltradejobs.com") return;
+  if (!/^\/jobs\/[^\/]+\/?$/.test(location.pathname) || /^\/jobs\/new\/?$/.test(location.pathname)) return;
+
+  function addLink() {
+    if (document.getElementById("gtj-hire-link")) return true;
+    var apply = null, links = document.querySelectorAll("a, button");
+    for (var i = 0; i < links.length; i++) {
+      if (/^\s*Apply now\s*$/i.test(links[i].textContent)) { apply = links[i]; break; }
+    }
+    if (!apply) return false;
+    var card = apply.closest(".rounded-xl") || apply.parentElement;
+    if (!card) return false;
+
+    var box = document.createElement("div");
+    box.id = "gtj-hire-link";
+    box.setAttribute("style", "margin-top:14px;padding-top:12px;border-top:1px solid #E2E8F0;font-family:Inter,sans-serif;font-size:12px;line-height:18px;color:#64748B;");
+    box.appendChild(document.createTextNode("Hiring for a role like this? "));
+    var a = document.createElement("a");
+    a.href = "/employers";
+    a.textContent = "Post a job →";
+    a.setAttribute("style", "color:#0B3A61;font-weight:500;text-decoration:underline;text-underline-offset:2px;white-space:nowrap;");
+    a.addEventListener("click", function () {
+      if (typeof window.gtag === "function") {
+        window.gtag("event", "employer_link_click", { link_location: "job_page" });
+      }
+    });
+    box.appendChild(a);
+    card.appendChild(box);
+    return true;
+  }
+
+  function start() {
+    if (addLink()) return;
+    var tries = 0, t = setInterval(function () {
+      if (addLink() || ++tries > 20) clearInterval(t);
+    }, 250);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start);
+  else start();
+})();
