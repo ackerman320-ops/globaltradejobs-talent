@@ -10,6 +10,11 @@
       "dest": "/gtj-popup.js"
     },
     {
+      "src": "/gtj-contingency-box.js",
+      "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
+      "dest": "/gtj-contingency-box.js"
+    },
+    {
       "src": "/gtj-pax-banner.js",
       "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
       "dest": "/gtj-pax-banner.js"
