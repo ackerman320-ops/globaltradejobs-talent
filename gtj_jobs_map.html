@@ -217,16 +217,21 @@
 
   // ---------- panel ----------
   function jobsInView() {
-    var b = map.getBounds(), seen = {}, list = [];
-    // On the globe, getBounds can wrap; check each point
-    var src = map.getSource('jobs');
-    if (!src) return list;
+    // A light counts when it is on screen and on the side of the globe facing you
+    var seen = {}, list = [];
+    if (!map.getSource('jobs')) return list;
+    var W = map.getCanvas().clientWidth, H = map.getCanvas().clientHeight;
+    var ctr = map.getCenter(), rad = Math.PI / 180;
+    var cl = Math.cos(ctr.lat * rad), sl = Math.sin(ctr.lat * rad);
     points.features.forEach(function (f) {
       var c = f.geometry.coordinates;
-      if (b.contains(c) && !seen[f.properties.j]) {
-        var j = shown[f.properties.j];
-        if (j) { seen[f.properties.j] = 1; list.push({ job: j, place: f.properties.place }); }
-      }
+      var cosAng = sl * Math.sin(c[1] * rad) + cl * Math.cos(c[1] * rad) * Math.cos((c[0] - ctr.lng) * rad);
+      if (cosAng < 0.15) return; // far side of the globe
+      var px = map.project(c);
+      if (px.x < 0 || px.y < 0 || px.x > W || px.y > H) return;
+      if (seen[f.properties.j]) return;
+      var j = shown[f.properties.j];
+      if (j) { seen[f.properties.j] = 1; list.push({ job: j, place: f.properties.place }); }
     });
     list.sort(function (a, b) { return new Date(b.job.d) - new Date(a.job.d); });
     return list;
