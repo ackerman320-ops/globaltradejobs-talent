@@ -12,19 +12,20 @@
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <style>
   :root {
-    --bg: #05070d;
-    --panel: rgba(15, 21, 36, 0.92);
+    --bg: #030d19;
+    --panel: rgba(7, 27, 48, 0.94);
     --card: rgba(255, 255, 255, 0.035);
     --line: rgba(255, 255, 255, 0.09);
     --text: #f3f5f9;
     --muted: #9aa4b8;
-    --orange: #ff8a2b;
-    --orange-2: #ffb36b;
+    --orange: #7ec8e3;   /* GTJ light blue (logo "Jobs") */
+    --orange-2: #a9dcee;
+    --navy: #0b3a61;     /* GTJ dark blue (logo "GlobalTrade") */
     --green: #4ade80;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; -webkit-font-smoothing: antialiased; }
-  #map { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #0a0f1d 0%, #05070d 70%); }
+  #map { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #08203a 0%, #030d19 70%); }
   .maplibregl-ctrl-attrib { background: rgba(5,7,13,.55) !important; color: #6b7487; font-size: 10px; }
   .maplibregl-ctrl-attrib a { color: #8792a8 !important; }
   .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.5); }
@@ -35,32 +36,32 @@
   .brand { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 4px 18px rgba(0,0,0,.35); overflow: hidden; }
   .brand img { width: 36px; height: 36px; display: block; }
   .left-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-  .search { display: flex; align-items: center; width: 400px; max-width: calc(100vw - 92px); height: 44px; padding: 4px 4px 4px 18px; border-radius: 999px; background: rgba(13, 18, 31, .88); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .search { display: flex; align-items: center; width: 400px; max-width: calc(100vw - 92px); height: 44px; padding: 4px 4px 4px 18px; border-radius: 999px; background: rgba(6, 26, 46, .9); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
   .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font: 500 15px Inter, sans-serif; }
   .search input::placeholder { color: #7d879b; }
   .search .clear { display: none; border: 0; background: none; color: var(--muted); font-size: 18px; padding: 0 8px; cursor: pointer; }
   .search.has-q .clear { display: block; }
-  .search button.go { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--orange); color: #1b0d00; font: 600 13px Inter, sans-serif; cursor: pointer; }
+  .search button.go { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--orange); color: var(--navy); font: 600 13px Inter, sans-serif; cursor: pointer; }
   .search button.go:hover { background: var(--orange-2); }
-  .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); font-size: 12.5px; color: #d6dbe6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: rgba(6, 26, 46, .82); border: 1px solid var(--line); font-size: 12.5px; color: #d6dbe6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
   .badge.loading .dot { background: var(--orange); box-shadow: 0 0 8px var(--orange); animation: pulse 1s infinite alternate; }
   @keyframes pulse { to { opacity: .3; } }
-  .actions { margin-left: auto; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .actions { margin-left: auto; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(6, 26, 46, .82); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .actions a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
   .actions a:hover { background: rgba(255,255,255,.06); }
-  .actions a.cta { background: var(--orange); color: #1b0d00; font-weight: 600; }
+  .actions a.cta { background: var(--orange); color: var(--navy); font-weight: 600; }
   .actions a.cta:hover { background: var(--orange-2); }
 
   /* ---------- zoom controls ---------- */
-  .zoom { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; border-radius: 14px; background: rgba(13, 18, 31, .85); border: 1px solid var(--line); overflow: hidden; z-index: 5; }
+  .zoom { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; border-radius: 14px; background: rgba(6, 26, 46, .85); border: 1px solid var(--line); overflow: hidden; z-index: 5; }
   .zoom button { width: 40px; height: 40px; border: 0; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
   .zoom button + button { border-top: 1px solid var(--line); }
   .zoom button:hover { background: rgba(255,255,255,.07); }
   .zoom svg { width: 18px; height: 18px; }
 
   /* ---------- hint ---------- */
-  .hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 9px 16px; border-radius: 10px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); color: #c9d0dc; font-size: 13px; white-space: nowrap; z-index: 4; transition: opacity .4s; }
+  .hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 9px 16px; border-radius: 10px; background: rgba(6, 26, 46, .82); border: 1px solid var(--line); color: #c9d0dc; font-size: 13px; white-space: nowrap; z-index: 4; transition: opacity .4s; }
 
   /* ---------- jobs panel ---------- */
   .panel { position: fixed; left: 16px; top: 116px; bottom: 16px; width: 400px; max-width: calc(100vw - 32px); display: none; flex-direction: column; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 6; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
@@ -72,12 +73,24 @@
   .panel .sub { padding: 12px 16px 4px; font-size: 12.5px; color: var(--muted); }
   .panel .list { flex: 1; overflow-y: auto; padding: 8px 12px 12px; scrollbar-width: thin; scrollbar-color: #39435a transparent; }
   .job { display: block; padding: 14px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; text-decoration: none; transition: background .15s, border-color .15s; }
-  .job:hover { background: rgba(255,138,43,.07); border-color: rgba(255,138,43,.35); }
+  .job:hover { background: rgba(126,200,227,.08); border-color: rgba(126,200,227,.4); }
   .job .t { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
   .job .c { margin-top: 4px; font-size: 13.5px; color: #c4cad6; }
   .job .m { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
   .job .m .s { color: var(--green); font-weight: 500; }
   .job .feat { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255,138,43,.16); color: var(--orange-2); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+  .one { padding: 18px 18px 8px; }
+  .one .t { font-size: 19px; font-weight: 700; line-height: 1.3; }
+  .one .c { margin-top: 6px; font-size: 15px; color: #c9dbe8; }
+  .one dl { margin: 18px 0 0; display: grid; grid-template-columns: 88px 1fr; gap: 10px 12px; font-size: 13.5px; }
+  .one dt { color: var(--muted); }
+  .one dd { margin: 0; color: var(--text); }
+  .one dd.s { color: var(--green); font-weight: 600; }
+  .one .apply { display: block; margin-top: 22px; padding: 13px 16px; border-radius: 12px; background: var(--orange); color: var(--navy); text-align: center; font-weight: 700; font-size: 15px; text-decoration: none; }
+  .one .apply:hover { background: var(--orange-2); }
+  .one .back { display: inline-block; margin-top: 14px; color: var(--orange-2); font-size: 13px; cursor: pointer; background: none; border: 0; padding: 0; font-family: inherit; }
+  .panel.single .sub, .panel.single footer { display: none; }
+  .panel.single { bottom: auto; max-height: calc(100vh - 132px); }
   .panel .empty { padding: 24px 6px; color: var(--muted); font-size: 13.5px; text-align: center; }
   .panel footer { padding: 10px 16px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
   .panel footer a { color: var(--orange-2); text-decoration: none; }
@@ -136,7 +149,7 @@
   <footer>Jobs that don't name a city aren't on the map. <a href="https://globaltradejobs.com/jobs" target="_top">See every job →</a></footer>
 </aside>
 
-<div class="hint" id="hint">Drag to spin the globe. Click any light to zoom in and see its jobs.</div>
+<div class="hint" id="hint">Drag to spin the globe. Click a light to zoom in, then click it again to see the job.</div>
 
 <script>
 (function () {
@@ -237,7 +250,7 @@
     return list;
   }
   function renderPanel() {
-    if (!panelOpen) return;
+    if (!panelOpen || selected >= 0) return;
     var list = jobsInView();
     document.getElementById('ptitle').textContent = query ? 'Matching jobs in this area' : 'Jobs in this area';
     document.getElementById('psub').textContent = list.length
@@ -256,8 +269,32 @@
     document.getElementById('plist').innerHTML = html || '<div class="empty">No jobs in this part of the map. Zoom out or drag to another area.</div>';
     document.getElementById('plist').scrollTop = 0;
   }
-  function openPanel() { panelOpen = true; document.getElementById('panel').classList.add('open'); renderPanel(); }
-  function closePanel() { panelOpen = false; document.getElementById('panel').classList.remove('open'); }
+  var selected = -1; // index into shown[] of the job being viewed, or -1
+  function openPanel() { selected = -1; panelOpen = true; var el = document.getElementById('panel'); el.classList.add('open'); el.classList.remove('single'); renderPanel(); }
+  function closePanel() { panelOpen = false; selected = -1; markSelected(); var el = document.getElementById('panel'); el.classList.remove('open', 'single'); }
+  function markSelected() { if (map.getLayer('jobs-selected')) map.setFilter('jobs-selected', ['==', ['get', 'j'], selected]); }
+  function showJob(ji) {
+    var j = shown[ji];
+    if (!j) return;
+    selected = ji; panelOpen = true; markSelected();
+    var el = document.getElementById('panel');
+    el.classList.add('open', 'single');
+    document.getElementById('ptitle').textContent = 'Job details';
+    var where = j.p.map(function (p) { return p[2]; }).join(' · ');
+    document.getElementById('plist').innerHTML =
+      '<div class="one"><div class="t">' + esc(j.t) + '</div><div class="c">' + esc(j.c) + '</div><dl>' +
+      '<dt>Location</dt><dd>' + esc(where) + '</dd>' +
+      '<dt>Work type</dt><dd>' + esc(j.m) + '</dd>' +
+      (j.s ? '<dt>Salary</dt><dd class="s">' + esc(j.s) + '</dd>' : '') +
+      (j.cat ? '<dt>Category</dt><dd>' + esc(j.cat) + '</dd>' : '') +
+      '<dt>Posted</dt><dd>' + esc(age(j.d)) + '</dd></dl>' +
+      '<a class="apply" href="' + esc(j.u) + '" target="_top">View job &amp; apply →</a>' +
+      (query ? '<button class="back" id="backToResults">← Back to results for “' + esc(query) + '”</button>' : '') +
+      '</div>';
+    var b = document.getElementById('backToResults');
+    if (b) b.onclick = openPanel;
+    document.getElementById('plist').scrollTop = 0;
+  }
   document.getElementById('pclose').onclick = closePanel;
 
   // ---------- map layers ----------
@@ -266,13 +303,13 @@
     map.getStyle().layers.forEach(function (l) {
       var id = l.id;
       try {
-        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#121a2b');
-        else if (id === 'water') map.setPaintProperty(id, 'fill-color', '#0a1120');
-        else if (l.type === 'fill') { map.setPaintProperty(id, 'fill-color', '#162036'); map.setPaintProperty(id, 'fill-opacity', 0.5); }
-        else if (l.type === 'line' && /water|river|stream|canal/.test(id)) map.setPaintProperty(id, 'line-color', '#0a1120');
-        else if (l.type === 'line' && /boundary|admin/.test(id)) map.setPaintProperty(id, 'line-color', '#3a4763');
-        else if (l.type === 'line') map.setPaintProperty(id, 'line-color', '#222d45');
-        else if (l.type === 'symbol') { map.setPaintProperty(id, 'text-color', '#9aa6bd'); map.setPaintProperty(id, 'text-halo-color', '#0a1120'); }
+        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#0e2f52');
+        else if (id === 'water') map.setPaintProperty(id, 'fill-color', '#061a30');
+        else if (l.type === 'fill') { map.setPaintProperty(id, 'fill-color', '#12375e'); map.setPaintProperty(id, 'fill-opacity', 0.45); }
+        else if (l.type === 'line' && /water|river|stream|canal/.test(id)) map.setPaintProperty(id, 'line-color', '#061a30');
+        else if (l.type === 'line' && /boundary|admin/.test(id)) map.setPaintProperty(id, 'line-color', '#3d6d96');
+        else if (l.type === 'line') map.setPaintProperty(id, 'line-color', '#1d4670');
+        else if (l.type === 'symbol') { map.setPaintProperty(id, 'text-color', '#a9c6dc'); map.setPaintProperty(id, 'text-halo-color', '#061a30'); }
       } catch (e) { /* layer without that property */ }
     });
   }
@@ -289,7 +326,7 @@
     map.addLayer({
       id: 'jobs-glow', type: 'circle', source: 'jobs',
       paint: {
-        'circle-color': '#ff8a2b',
+        'circle-color': '#7ec8e3',
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5, 5, 8, 10, 12, 14, 18],
         'circle-blur': 1,
         'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.28, 10, 0.4],
@@ -299,10 +336,19 @@
     map.addLayer({
       id: 'jobs-dot', type: 'circle', source: 'jobs',
       paint: {
-        'circle-color': ['interpolate', ['linear'], ['zoom'], 1, '#ffc58a', 10, '#ffb36b'],
+        'circle-color': ['interpolate', ['linear'], ['zoom'], 1, '#d9f3fb', 10, '#a9dcee'],
         'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 5, 2.6, 10, 6, 14, 9],
         'circle-blur': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 10, 0.15],
         'circle-opacity': 0.95,
+      },
+    });
+    // ring around the job being viewed
+    map.addLayer({
+      id: 'jobs-selected', type: 'circle', source: 'jobs', filter: ['==', ['get', 'j'], -1],
+      paint: {
+        'circle-color': 'rgba(0,0,0,0)',
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 6, 10, 11, 14, 15],
+        'circle-stroke-color': '#ffffff', 'circle-stroke-width': 2.5,
       },
     });
     // bigger invisible target so lights are easy to tap
@@ -314,13 +360,18 @@
     map.on('mouseenter', 'jobs-hit', function () { map.getCanvas().style.cursor = 'pointer'; });
     map.on('mouseleave', 'jobs-hit', function () { map.getCanvas().style.cursor = ''; });
     map.on('click', 'jobs-hit', function (e) {
-      var c = e.features[0].geometry.coordinates;
+      var f = e.features[0];
+      var c = f.geometry.coordinates;
       var z = map.getZoom();
-      var target = z < 4 ? Math.min(z + 2.4, 6) : z < 8 ? Math.min(z + 3, 10.5) : Math.min(z + 1, 13);
-      panelOpen = true;
-      document.getElementById('panel').classList.add('open');
-      map.flyTo({ center: c, zoom: target, speed: 1.4, curve: 1.3, essential: true, padding: panelPadding() });
       fadeHint();
+      if (z < 9) {
+        // Far out: zoom in toward the light (two clicks from the whole globe)
+        map.flyTo({ center: c, zoom: z < 4 ? 6.5 : 11, speed: 1.4, curve: 1.3, essential: true });
+        return;
+      }
+      // Close in: this light is one job, show just that job
+      showJob(f.properties.j);
+      map.easeTo({ center: c, padding: panelPadding(), duration: 600 });
     });
   }
   function panelPadding() {
@@ -331,6 +382,7 @@
     query = q.trim();
     document.getElementById('search').classList.toggle('has-q', !!query);
     shown = all.filter(function (j) { return matches(j, query); });
+    if (selected >= 0) { selected = -1; document.getElementById('panel').classList.remove('single'); }
     points = buildPoints(shown);
     var src = map.getSource('jobs');
     if (src) src.setData(points);
@@ -341,8 +393,10 @@
     if (fly && query && points.features.length) {
       var b = new maplibregl.LngLatBounds();
       points.features.forEach(function (f) { b.extend(f.geometry.coordinates); });
+      selected = -1; markSelected();
       panelOpen = true;
       document.getElementById('panel').classList.add('open');
+      document.getElementById('panel').classList.remove('single');
       map.fitBounds(b, { padding: Object.assign({}, panelPadding(), { top: 120, bottom: 60, right: 70, left: panelPadding().left + 40 }), maxZoom: 10, duration: 1400 });
     } else if (fly && query) {
       openPanel();
@@ -372,9 +426,9 @@
   map.on('style.load', function () {
     map.setProjection({ type: 'globe' });
     map.setSky({
-      'sky-color': '#05070d',
-      'horizon-color': '#22365f',
-      'fog-color': '#0a1226',
+      'sky-color': '#030d19',
+      'horizon-color': '#2f7fb3',
+      'fog-color': '#0a2a4a',
       'sky-horizon-blend': 0.6,
       'horizon-fog-blend': 0.6,
       'fog-ground-blend': 0.9,
@@ -382,10 +436,124 @@
     });
   });
 
+
+  // ---------- shipping lanes and container ships (decoration) ----------
+  // Waypoints [lon, lat] that stay at sea along real trade routes.
+  var LANES = [
+    // Transpacific: Shanghai -> Los Angeles / Long Beach
+    [[122.6,31.0],[126,31.5],[132,32.5],[142,35],[160,38.5],[180,40.5],[200,41],[215,39],[228,36],[236,34],[241.6,33.6]],
+    // North Pacific: Yokohama -> Seattle / Vancouver
+    [[139.8,35.1],[142,36],[150,41],[165,46],[180,49],[195,51],[210,51],[225,49.5],[233,48.5],[235.2,48.4]],
+    // Asia -> Europe via Malacca and Suez: Shanghai -> Rotterdam
+    [[122.6,30.8],[121.5,27],[119.5,23.5],[116,20.5],[112,15],[109,10.5],[105.5,5],[104.3,1.4],[102.5,2.2],[100.5,3.3],[98.5,5.2],[95.5,6.2],[88,5.8],[81,5.4],[76,7.5],[70,11],[60,13.2],[52,12.6],[45,12.2],[43.4,12.7],[41.5,15.2],[39,19.5],[36.6,23.5],[34.6,26.8],[33.3,28.6],[32.6,29.8],[32.4,31.4],[30,32.3],[25,33.7],[19,35],[14,36.3],[11.5,37.3],[8,38],[3,37.6],[-2,36.4],[-5.6,35.95],[-8,36.4],[-9.6,38],[-10,42.5],[-8,45.5],[-5.5,48],[-3,49.6],[0,50.1],[1.6,50.9],[3,51.6],[3.9,52]],
+    // Transatlantic: Rotterdam -> New York
+    [[3.9,52],[2.5,51.3],[0,50.2],[-4,49.6],[-8,49],[-20,47.5],[-35,44.5],[-50,42],[-62,40.6],[-70,40.2],[-73.8,40.4]],
+    // Gulf of Mexico -> Europe: Houston -> Rotterdam
+    [[-94.7,29.1],[-92,27.5],[-88,26],[-84.5,24.6],[-81.5,24.1],[-79.9,25.3],[-79.5,27.5],[-77,31],[-70,35],[-55,39],[-35,42.5],[-20,45.5],[-10,47.8],[-5,49.2],[-1,50.1],[1.6,50.9],[3.9,52]],
+    // Panama: New York -> Panama Canal -> Los Angeles
+    [[-73.8,40.3],[-72.5,37],[-71,32],[-70.5,26],[-72.5,21.2],[-74,19.9],[-75.5,17],[-78,12.5],[-79.9,9.5],[-79.6,8.8],[-80,7.2],[-84,7.5],[-90,11],[-97,14.5],[-104,17.5],[-110,21.5],[-113,25.5],[-116,29.5],[-118.4,33.5]],
+    // Cape of Good Hope: Singapore -> West Africa -> Europe
+    [[104.3,1.3],[100.5,3.3],[96,5.5],[90,0],[80,-8],[65,-20],[50,-30],[35,-36],[20,-36.2],[15,-33],[10,-25],[5,-15],[0,-5],[-5,0],[-12,6],[-18,14],[-20,22],[-17,30],[-14,37],[-12,42],[-9.5,44],[-6,48],[-3,49.6],[0,50.2],[3.9,52]],
+    // Gulf -> India: Jebel Ali -> Strait of Hormuz -> Mumbai
+    [[55,25.1],[55.8,25.9],[56.5,26.4],[57,25.6],[58.5,24.4],[61,23],[66,21],[70,19.5],[72.7,18.9]],
+    // Brazil -> Europe: Santos -> Gibraltar
+    [[-46.3,-24.1],[-42,-23.5],[-38.5,-19],[-35.5,-11],[-34.2,-6],[-32,0],[-28,7],[-24,15],[-20,22],[-15,30],[-11,35.5],[-7,36.2],[-5.6,35.95]],
+    // Singapore -> Australia: Singapore -> Sunda Strait -> Fremantle
+    [[104.3,1.2],[106,-1.5],[107,-4.5],[105.9,-6.1],[105.2,-7.5],[106,-12],[110,-20],[113,-26],[115,-31],[115.6,-32.1]],
+    // Intra-Asia: Busan -> Hong Kong -> Ho Chi Minh City
+    [[129.1,35],[127.5,33],[125,31],[123,27],[120.5,23],[117,21.5],[114.3,21.9],[112,19],[110,15],[108.5,11],[107,10.2]],
+  ];
+  var SHIPS_PER_LANE = [3, 2, 5, 3, 3, 3, 4, 2, 2, 2, 2];
+  var lanes = LANES.map(function (pts) {
+    var segs = [], total = 0;
+    for (var i = 1; i < pts.length; i++) {
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1];
+      var len = Math.sqrt(dx * dx * Math.pow(Math.cos((pts[i][1] + pts[i - 1][1]) * Math.PI / 360), 2) + dy * dy);
+      segs.push(len); total += len;
+    }
+    return { pts: pts, segs: segs, total: total };
+  });
+  var fleet = [];
+  lanes.forEach(function (ln, li) {
+    var n = SHIPS_PER_LANE[li] || 2;
+    for (var k = 0; k < n; k++) fleet.push({ lane: li, t: (k + Math.random() * 0.6) / n, dir: k % 2 ? -1 : 1, speed: 0.9 + Math.random() * 0.3 });
+  });
+  function wrapLon(x) { return ((x + 540) % 360) - 180; }
+  function along(ln, t) {
+    var d = t * ln.total, i = 0;
+    while (i < ln.segs.length - 1 && d > ln.segs[i]) { d -= ln.segs[i]; i++; }
+    var f = Math.min(1, d / ln.segs[i]), a = ln.pts[i], b = ln.pts[i + 1];
+    return { lon: a[0] + (b[0] - a[0]) * f, lat: a[1] + (b[1] - a[1]) * f, a: a, b: b };
+  }
+  function bearing(a, b) {
+    var r = Math.PI / 180, y = Math.sin((b[0] - a[0]) * r) * Math.cos(b[1] * r);
+    var x = Math.cos(a[1] * r) * Math.sin(b[1] * r) - Math.sin(a[1] * r) * Math.cos(b[1] * r) * Math.cos((b[0] - a[0]) * r);
+    return Math.atan2(y, x) * 180 / Math.PI;
+  }
+  function fleetGeoJSON() {
+    return { type: 'FeatureCollection', features: fleet.map(function (s) {
+      var p = along(lanes[s.lane], s.t);
+      var h = bearing(p.a, p.b) + (s.dir < 0 ? 180 : 0);
+      return { type: 'Feature', geometry: { type: 'Point', coordinates: [wrapLon(p.lon), p.lat] }, properties: { h: h } };
+    }) };
+  }
+  function shipImage() {
+    // Top-down container ship, bow pointing up, drawn at 2x for sharp edges
+    var W = 28, H = 64, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.beginPath();
+    g.moveTo(W / 2, 1); g.quadraticCurveTo(W - 2, 12, W - 3, 22); g.lineTo(W - 3, H - 5);
+    g.quadraticCurveTo(W / 2, H + 1, 3, H - 5); g.lineTo(3, 22); g.quadraticCurveTo(2, 12, W / 2, 1); g.closePath();
+    g.fillStyle = '#e9f3f9'; g.fill(); g.lineWidth = 1.5; g.strokeStyle = '#04182c'; g.stroke();
+    var colors = ['#7ec8e3', '#0b3a61', '#f2a65a', '#7ec8e3', '#c8d6e0', '#0b3a61', '#7ec8e3'];
+    for (var r = 0; r < 7; r++) {
+      g.fillStyle = colors[r];
+      g.fillRect(6, 17 + r * 5.2, W / 2 - 7, 4.4);
+      g.fillStyle = colors[(r + 3) % colors.length];
+      g.fillRect(W / 2 + 1, 17 + r * 5.2, W / 2 - 7, 4.4);
+    }
+    g.fillStyle = '#ffffff'; g.fillRect(7, H - 14, W - 14, 7);           // bridge at the stern
+    g.fillStyle = '#04182c'; g.fillRect(9, H - 12, W - 18, 2);
+    return g.getImageData(0, 0, W, H);
+  }
+  function addShips() {
+    map.addImage('ship', shipImage(), { pixelRatio: 2 });
+    map.addSource('lanes', { type: 'geojson', data: { type: 'FeatureCollection', features: LANES.map(function (pts) {
+      return { type: 'Feature', geometry: { type: 'LineString', coordinates: pts } }; // longitudes past 180 keep the Pacific lanes from wrapping the wrong way
+    }) } });
+    map.addLayer({ id: 'lanes', type: 'line', source: 'lanes', maxzoom: 7,
+      paint: { 'line-color': '#7ec8e3', 'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.22, 6, 0.1], 'line-width': 1, 'line-dasharray': [2, 3] } });
+    map.addSource('ships', { type: 'geojson', data: fleetGeoJSON() });
+    map.addLayer({ id: 'ships', type: 'symbol', source: 'ships', maxzoom: 8,
+      layout: {
+        'icon-image': 'ship', 'icon-rotate': ['get', 'h'], 'icon-rotation-alignment': 'map',
+        'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.42, 4, 0.6, 7, 0.85],
+        'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      },
+      paint: { 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 6.5, 1, 8, 0] } });
+    var last = performance.now(), acc = 0;
+    function tick(now) {
+      var dt = Math.min(0.25, (now - last) / 1000); last = now; acc += dt;
+      if (acc > 0.1 && !document.hidden && map.getZoom() < 8) {
+        fleet.forEach(function (s) {
+          // about one degree a second: calm, visible movement
+          s.t += s.dir * s.speed * acc * (0.9 / lanes[s.lane].total);
+          if (s.t > 1) { s.t = 1; s.dir = -1; } else if (s.t < 0) { s.t = 0; s.dir = 1; }
+        });
+        map.getSource('ships').setData(fleetGeoJSON());
+        acc = 0;
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   var dataReady = fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   map.on('load', function () {
     navyBasemap();
     hideLowZoomClutter();
+    try { addShips(); } catch (e) { /* decoration only */ }
     dataReady.then(function (data) {
       all = data.jobs || [];
       shown = all;
