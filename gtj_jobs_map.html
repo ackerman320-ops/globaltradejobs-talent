@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Job Map: see where the trade compliance jobs are | GlobalTradeJobs</title>
+<meta name="description" content="An interactive globe of every open customs, trade compliance, export control and logistics job on GlobalTradeJobs.com. Click any light to see its jobs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<style>
+  :root {
+    --bg: #05070d;
+    --panel: rgba(15, 21, 36, 0.92);
+    --card: rgba(255, 255, 255, 0.035);
+    --line: rgba(255, 255, 255, 0.09);
+    --text: #f3f5f9;
+    --muted: #9aa4b8;
+    --orange: #ff8a2b;
+    --orange-2: #ffb36b;
+    --green: #4ade80;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: Inter, system-ui, -apple-system, Segoe UI, sans-serif; -webkit-font-smoothing: antialiased; }
+  #map { position: fixed; inset: 0; background: radial-gradient(ellipse at center, #0a0f1d 0%, #05070d 70%); }
+  .maplibregl-ctrl-attrib { background: rgba(5,7,13,.55) !important; color: #6b7487; font-size: 10px; }
+  .maplibregl-ctrl-attrib a { color: #8792a8 !important; }
+  .maplibregl-ctrl-attrib-button { filter: invert(1) opacity(.5); }
+
+  /* ---------- top bar ---------- */
+  .top { position: fixed; top: 16px; left: 16px; right: 16px; display: flex; align-items: flex-start; gap: 10px; pointer-events: none; z-index: 5; }
+  .top > * { pointer-events: auto; }
+  .brand { width: 44px; height: 44px; border-radius: 12px; background: #fff; display: grid; place-items: center; flex: none; box-shadow: 0 4px 18px rgba(0,0,0,.35); overflow: hidden; }
+  .brand img { width: 36px; height: 36px; display: block; }
+  .left-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .search { display: flex; align-items: center; width: 400px; max-width: calc(100vw - 92px); height: 44px; padding: 4px 4px 4px 18px; border-radius: 999px; background: rgba(13, 18, 31, .88); border: 1px solid var(--line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .search input { flex: 1; min-width: 0; background: none; border: 0; outline: 0; color: var(--text); font: 500 15px Inter, sans-serif; }
+  .search input::placeholder { color: #7d879b; }
+  .search .clear { display: none; border: 0; background: none; color: var(--muted); font-size: 18px; padding: 0 8px; cursor: pointer; }
+  .search.has-q .clear { display: block; }
+  .search button.go { height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--orange); color: #1b0d00; font: 600 13px Inter, sans-serif; cursor: pointer; }
+  .search button.go:hover { background: var(--orange-2); }
+  .badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; padding: 7px 13px; border-radius: 999px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); font-size: 12.5px; color: #d6dbe6; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 8px var(--green); }
+  .badge.loading .dot { background: var(--orange); box-shadow: 0 0 8px var(--orange); animation: pulse 1s infinite alternate; }
+  @keyframes pulse { to { opacity: .3; } }
+  .actions { margin-left: auto; display: flex; gap: 6px; padding: 4px; border-radius: 999px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .actions a { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 999px; color: var(--text); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap; }
+  .actions a:hover { background: rgba(255,255,255,.06); }
+  .actions a.cta { background: var(--orange); color: #1b0d00; font-weight: 600; }
+  .actions a.cta:hover { background: var(--orange-2); }
+
+  /* ---------- zoom controls ---------- */
+  .zoom { position: fixed; right: 16px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; border-radius: 14px; background: rgba(13, 18, 31, .85); border: 1px solid var(--line); overflow: hidden; z-index: 5; }
+  .zoom button { width: 40px; height: 40px; border: 0; background: none; color: var(--text); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+  .zoom button + button { border-top: 1px solid var(--line); }
+  .zoom button:hover { background: rgba(255,255,255,.07); }
+  .zoom svg { width: 18px; height: 18px; }
+
+  /* ---------- hint ---------- */
+  .hint { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); padding: 9px 16px; border-radius: 10px; background: rgba(13, 18, 31, .82); border: 1px solid var(--line); color: #c9d0dc; font-size: 13px; white-space: nowrap; z-index: 4; transition: opacity .4s; }
+
+  /* ---------- jobs panel ---------- */
+  .panel { position: fixed; left: 16px; top: 116px; bottom: 16px; width: 400px; max-width: calc(100vw - 32px); display: none; flex-direction: column; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 6; box-shadow: 0 10px 40px rgba(0,0,0,.45); }
+  .panel.open { display: flex; }
+  .panel header { display: flex; align-items: center; justify-content: space-between; padding: 16px 16px 12px; border-bottom: 1px solid var(--line); }
+  .panel header h2 { margin: 0; font-size: 15px; font-weight: 600; }
+  .panel header button { border: 0; background: none; color: var(--muted); font-size: 22px; line-height: 1; cursor: pointer; padding: 2px 6px; border-radius: 8px; }
+  .panel header button:hover { background: rgba(255,255,255,.07); color: var(--text); }
+  .panel .sub { padding: 12px 16px 4px; font-size: 12.5px; color: var(--muted); }
+  .panel .list { flex: 1; overflow-y: auto; padding: 8px 12px 12px; scrollbar-width: thin; scrollbar-color: #39435a transparent; }
+  .job { display: block; padding: 14px; margin-bottom: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: inherit; text-decoration: none; transition: background .15s, border-color .15s; }
+  .job:hover { background: rgba(255,138,43,.07); border-color: rgba(255,138,43,.35); }
+  .job .t { font-weight: 600; font-size: 14.5px; line-height: 1.3; }
+  .job .c { margin-top: 4px; font-size: 13.5px; color: #c4cad6; }
+  .job .m { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12.5px; color: var(--muted); }
+  .job .m .s { color: var(--green); font-weight: 500; }
+  .job .feat { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 999px; background: rgba(255,138,43,.16); color: var(--orange-2); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+  .panel .empty { padding: 24px 6px; color: var(--muted); font-size: 13.5px; text-align: center; }
+  .panel footer { padding: 10px 16px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+  .panel footer a { color: var(--orange-2); text-decoration: none; }
+
+  .maplibregl-canvas { outline: none; }
+
+  /* ---------- phones ---------- */
+  @media (max-width: 720px) {
+    .top { top: 10px; left: 10px; right: 10px; gap: 8px; }
+    .brand { width: 40px; height: 40px; }
+    .brand img { width: 32px; height: 32px; }
+    .search { height: 40px; width: auto; }
+    .left-col { flex: 1; }
+    .actions { position: fixed; top: auto; bottom: 16px; right: 10px; }
+    .actions a.all { display: none; }
+    .actions a { height: 34px; padding: 0 14px; font-size: 13px; }
+    .zoom { top: auto; bottom: 70px; transform: none; right: 10px; }
+    .zoom button { width: 38px; height: 38px; }
+    .hint { bottom: 70px; left: 12px; right: 62px; transform: none; white-space: normal; font-size: 12px; }
+    .panel { left: 0; right: 0; top: auto; bottom: 0; width: 100%; max-width: none; height: 58vh; border-radius: 18px 18px 0 0; }
+    .panel.open ~ .hint { opacity: 0; }
+  }
+</style>
+</head>
+<body>
+<div id="map" aria-label="Globe of open jobs"></div>
+
+<div class="top">
+  <a class="brand" href="https://globaltradejobs.com" target="_top" title="GlobalTradeJobs.com"><img src="/gtj-logos/gtj-map-icon.png" alt="GlobalTradeJobs"></a>
+  <div class="left-col">
+    <form class="search" id="search" role="search">
+      <input id="q" type="search" placeholder="Search a job title, company or city" autocomplete="off" aria-label="Search jobs">
+      <button type="button" class="clear" id="clear" aria-label="Clear search">×</button>
+      <button type="submit" class="go">Search</button>
+    </form>
+    <div class="badge loading" id="badge"><span class="dot"></span><span id="count">Loading jobs…</span></div>
+  </div>
+  <div class="actions">
+    <a class="all" href="https://globaltradejobs.com/jobs" target="_top">All jobs</a>
+    <a class="cta" href="https://globaltradejobs.com/employers" target="_top">Post a job</a>
+  </div>
+</div>
+
+<div class="zoom">
+  <button id="zin" aria-label="Zoom in">+</button>
+  <button id="zout" aria-label="Zoom out">−</button>
+  <button id="zglobe" aria-label="Show the whole globe" title="Whole globe">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg>
+  </button>
+</div>
+
+<aside class="panel" id="panel" aria-live="polite">
+  <header><h2 id="ptitle">Jobs in this area</h2><button id="pclose" aria-label="Close">×</button></header>
+  <div class="sub" id="psub"></div>
+  <div class="list" id="plist"></div>
+  <footer>Jobs that don't name a city aren't on the map. <a href="https://globaltradejobs.com/jobs" target="_top">See every job →</a></footer>
+</aside>
+
+<div class="hint" id="hint">Drag to spin the globe. Click any light to zoom in and see its jobs.</div>
+
+<script>
+(function () {
+  var DATA_URL = '/api/job-map';
+  var START = { lat: 38, lng: -72, zoom: 2.1 };
+
+  // ---------- shareable view: ?at=lat,lng,zoom ----------
+  var params = new URLSearchParams(location.search);
+  var at = (params.get('at') || '').split(',').map(Number);
+  var view = at.length === 3 && at.every(isFinite) ? { lat: at[0], lng: at[1], zoom: at[2] } : START;
+  var startQ = params.get('q') || '';
+
+  var map = new maplibregl.Map({
+    container: 'map',
+    style: 'https://tiles.openfreemap.org/styles/dark',
+    center: [view.lng, view.lat],
+    zoom: view.zoom,
+    minZoom: 1,
+    maxZoom: 15,
+    attributionControl: { compact: true },
+    renderWorldCopies: false,
+    dragRotate: false,
+    pitchWithRotate: false,
+  });
+  map.touchZoomRotate.disableRotation();
+
+  var all = [];      // every job from the API
+  var shown = [];    // jobs matching the search
+  var points = [];   // one feature per job per city
+  var query = '';
+  var panelOpen = false;
+
+  // ---------- helpers ----------
+  function esc(s) { return String(s || '').replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  function age(iso) {
+    var d = Math.floor((Date.now() - new Date(iso).getTime()) / 864e5);
+    if (!isFinite(d)) return '';
+    if (d <= 0) return 'Today';
+    if (d === 1) return 'Yesterday';
+    if (d < 14) return d + ' days ago';
+    if (d < 60) return Math.floor(d / 7) + ' weeks ago';
+    return Math.floor(d / 30) + ' months ago';
+  }
+  // Spread jobs that share a city into a small cluster of lights (golden-angle spiral)
+  function buildPoints(jobs) {
+    var seen = {}, feats = [];
+    jobs.forEach(function (j, ji) {
+      j.p.forEach(function (p) {
+        var key = p[0].toFixed(3) + ',' + p[1].toFixed(3);
+        var k = seen[key] = (seen[key] || 0) + 1;
+        var r = k === 1 ? 0 : 0.012 * Math.sqrt(k - 1);   // degrees, ~1.3 km per step
+        var a = k * 2.39996;
+        var lon = p[0] + r * Math.cos(a) / Math.max(0.3, Math.cos(p[1] * Math.PI / 180));
+        var lat = p[1] + r * Math.sin(a);
+        feats.push({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { j: ji, place: p[2] } });
+      });
+    });
+    return { type: 'FeatureCollection', features: feats };
+  }
+  function matches(j, q) {
+    if (!q) return true;
+    var hay = (j.t + ' ' + j.c + ' ' + j.cat + ' ' + j.p.map(function (p) { return p[2]; }).join(' ')).toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+  function placesCount(jobs) {
+    var s = {};
+    jobs.forEach(function (j) { j.p.forEach(function (p) { s[p[2]] = 1; }); });
+    return Object.keys(s).length;
+  }
+  function setBadge() {
+    var b = document.getElementById('badge'), c = document.getElementById('count');
+    b.classList.remove('loading');
+    c.textContent = query
+      ? fmt(shown.length) + ' ' + (shown.length === 1 ? 'job' : 'jobs') + ' match “' + query + '” in ' + fmt(placesCount(shown)) + ' places'
+      : fmt(shown.length) + ' open jobs in ' + fmt(placesCount(shown)) + ' places';
+  }
+
+  // ---------- panel ----------
+  function jobsInView() {
+    var b = map.getBounds(), seen = {}, list = [];
+    // On the globe, getBounds can wrap; check each point
+    var src = map.getSource('jobs');
+    if (!src) return list;
+    points.features.forEach(function (f) {
+      var c = f.geometry.coordinates;
+      if (b.contains(c) && !seen[f.properties.j]) {
+        var j = shown[f.properties.j];
+        if (j) { seen[f.properties.j] = 1; list.push({ job: j, place: f.properties.place }); }
+      }
+    });
+    list.sort(function (a, b) { return new Date(b.job.d) - new Date(a.job.d); });
+    return list;
+  }
+  function renderPanel() {
+    if (!panelOpen) return;
+    var list = jobsInView();
+    document.getElementById('ptitle').textContent = query ? 'Matching jobs in this area' : 'Jobs in this area';
+    document.getElementById('psub').textContent = list.length
+      ? fmt(list.length) + ' open ' + (list.length === 1 ? 'job' : 'jobs') + ' in this area, newest first.'
+      : '';
+    var html = list.slice(0, 400).map(function (x) {
+      var j = x.job;
+      var where = j.p.length > 1 ? x.place + ' +' + (j.p.length - 1) + ' more' : x.place;
+      return '<a class="job" href="' + esc(j.u) + '" target="_top">' +
+        '<div class="t">' + esc(j.t) + '</div>' +
+        '<div class="c">' + esc(j.c) + '</div>' +
+        '<div class="m"><span>' + esc(where) + '</span><span>' + esc(j.m) + '</span>' +
+        (j.s ? '<span class="s">' + esc(j.s) + '</span>' : '') +
+        '<span>' + esc(age(j.d)) + '</span></div></a>';
+    }).join('');
+    document.getElementById('plist').innerHTML = html || '<div class="empty">No jobs in this part of the map. Zoom out or drag to another area.</div>';
+    document.getElementById('plist').scrollTop = 0;
+  }
+  function openPanel() { panelOpen = true; document.getElementById('panel').classList.add('open'); renderPanel(); }
+  function closePanel() { panelOpen = false; document.getElementById('panel').classList.remove('open'); }
+  document.getElementById('pclose').onclick = closePanel;
+
+  // ---------- map layers ----------
+  function hideLowZoomClutter() {
+    // Like the reference map: a clean dark globe when zoomed out, labels appear as you zoom in
+    map.getStyle().layers.forEach(function (l) {
+      if (l.type === 'symbol') map.setLayerZoomRange(l.id, Math.max(l.minzoom || 0, 4), l.maxzoom || 24);
+      if (/boundary|admin/i.test(l.id)) map.setLayerZoomRange(l.id, Math.max(l.minzoom || 0, 3), l.maxzoom || 24);
+    });
+  }
+  function addLayers() {
+    map.addSource('jobs', { type: 'geojson', data: points });
+    // soft glow when zoomed out
+    map.addLayer({
+      id: 'jobs-heat', type: 'heatmap', source: 'jobs', maxzoom: 9,
+      paint: {
+        'heatmap-weight': 1,
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 8, 1.4],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 22, 9, 30],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
+          0, 'rgba(255,138,43,0)', 0.2, 'rgba(255,120,30,0.25)', 0.5, 'rgba(255,145,50,0.55)', 0.8, 'rgba(255,180,100,0.8)', 1, 'rgba(255,220,170,0.95)'],
+        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.85, 9, 0],
+      },
+    });
+    // halo
+    map.addLayer({
+      id: 'jobs-glow', type: 'circle', source: 'jobs',
+      paint: {
+        'circle-color': '#ff8a2b',
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4, 5, 7, 10, 12, 14, 18],
+        'circle-blur': 1,
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.35, 10, 0.45],
+      },
+    });
+    // the light itself
+    map.addLayer({
+      id: 'jobs-dot', type: 'circle', source: 'jobs',
+      paint: {
+        'circle-color': ['interpolate', ['linear'], ['zoom'], 1, '#ffc58a', 10, '#ffb36b'],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 1.6, 5, 2.6, 10, 6, 14, 9],
+        'circle-blur': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 10, 0.15],
+        'circle-opacity': 0.95,
+      },
+    });
+    // bigger invisible target so lights are easy to tap
+    map.addLayer({
+      id: 'jobs-hit', type: 'circle', source: 'jobs',
+      paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 9, 10, 14], 'circle-opacity': 0 },
+    });
+
+    map.on('mouseenter', 'jobs-hit', function () { map.getCanvas().style.cursor = 'pointer'; });
+    map.on('mouseleave', 'jobs-hit', function () { map.getCanvas().style.cursor = ''; });
+    map.on('click', 'jobs-hit', function (e) {
+      var c = e.features[0].geometry.coordinates;
+      var z = map.getZoom();
+      var target = z < 4 ? Math.min(z + 2.4, 6) : z < 8 ? Math.min(z + 3, 10.5) : Math.min(z + 1, 13);
+      panelOpen = true;
+      document.getElementById('panel').classList.add('open');
+      map.flyTo({ center: c, zoom: target, speed: 1.4, curve: 1.3, essential: true, padding: panelPadding() });
+      fadeHint();
+    });
+  }
+  function panelPadding() {
+    return window.innerWidth > 720 ? { left: 420, top: 0, right: 0, bottom: 0 } : { bottom: window.innerHeight * 0.55, top: 0, left: 0, right: 0 };
+  }
+
+  function applySearch(q, fly) {
+    query = q.trim();
+    document.getElementById('search').classList.toggle('has-q', !!query);
+    shown = all.filter(function (j) { return matches(j, query); });
+    points = buildPoints(shown);
+    var src = map.getSource('jobs');
+    if (src) src.setData(points);
+    setBadge();
+    var u = new URL(location.href);
+    if (query) u.searchParams.set('q', query); else u.searchParams.delete('q');
+    history.replaceState(null, '', u);
+    if (fly && query && points.features.length) {
+      var b = new maplibregl.LngLatBounds();
+      points.features.forEach(function (f) { b.extend(f.geometry.coordinates); });
+      panelOpen = true;
+      document.getElementById('panel').classList.add('open');
+      map.fitBounds(b, { padding: Object.assign({}, panelPadding(), { top: 120, bottom: 60, right: 70, left: panelPadding().left + 40 }), maxZoom: 10, duration: 1400 });
+    } else if (fly && query) {
+      openPanel();
+    } else {
+      renderPanel();
+    }
+  }
+
+  // ---------- controls ----------
+  document.getElementById('search').onsubmit = function (e) { e.preventDefault(); document.getElementById('q').blur(); applySearch(document.getElementById('q').value, true); };
+  document.getElementById('clear').onclick = function () { document.getElementById('q').value = ''; applySearch('', false); };
+  document.getElementById('zin').onclick = function () { map.zoomIn(); };
+  document.getElementById('zout').onclick = function () { map.zoomOut(); };
+  document.getElementById('zglobe').onclick = function () { closePanel(); map.flyTo({ center: [START.lng, START.lat], zoom: Math.min(START.zoom, 2), speed: 1.2 }); };
+  var hintTimer = null;
+  function fadeHint() { clearTimeout(hintTimer); hintTimer = setTimeout(function () { document.getElementById('hint').style.opacity = '0'; }, 2500); }
+  map.on('dragstart', fadeHint);
+
+  map.on('moveend', function () {
+    var c = map.getCenter();
+    var u = new URL(location.href);
+    u.searchParams.set('at', c.lat.toFixed(2) + ',' + c.lng.toFixed(2) + ',' + map.getZoom().toFixed(1));
+    history.replaceState(null, '', u);
+    renderPanel();
+  });
+
+  map.on('style.load', function () {
+    map.setProjection({ type: 'globe' });
+    map.setSky({
+      'sky-color': '#05070d',
+      'horizon-color': '#1a2a4d',
+      'fog-color': '#0a1226',
+      'sky-horizon-blend': 0.6,
+      'horizon-fog-blend': 0.6,
+      'fog-ground-blend': 0.9,
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
+    });
+  });
+
+  var dataReady = fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  map.on('load', function () {
+    hideLowZoomClutter();
+    dataReady.then(function (data) {
+      all = data.jobs || [];
+      shown = all;
+      points = buildPoints(shown);
+      addLayers();
+      if (startQ) { document.getElementById('q').value = startQ; applySearch(startQ, true); }
+      else setBadge();
+    }).catch(function () {
+      document.getElementById('badge').classList.remove('loading');
+      document.getElementById('count').textContent = "Couldn't load jobs. Please refresh.";
+    });
+  });
+})();
+</script>
+</body>
+</html>

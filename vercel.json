@@ -1,78 +1,156 @@
 {
   "routes": [
     {
+      "src": "/api/job-map",
+      "dest": "/api/job-map.js"
+    },
+    {
+      "src": "/jobs-map/?",
+      "dest": "/gtj_jobs_map.html"
+    },
+    {
+      "src": "/gtj_jobs_map.html",
+      "dest": "/gtj_jobs_map.html"
+    },
+    {
       "src": "/api/job-boardly-webhook",
       "dest": "/api/job-boardly-webhook.js"
     },
     {
       "src": "/gtj-popup.js",
-      "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "Access-Control-Allow-Origin": "*"
+      },
       "dest": "/gtj-popup.js"
     },
     {
       "src": "/gtj-contingency-box.js",
-      "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "Access-Control-Allow-Origin": "*"
+      },
       "dest": "/gtj-contingency-box.js"
     },
     {
       "src": "/gtj-pax-banner.js",
-      "headers": {"Cache-Control": "public, max-age=300", "Access-Control-Allow-Origin": "*"},
+      "headers": {
+        "Cache-Control": "public, max-age=300",
+        "Access-Control-Allow-Origin": "*"
+      },
       "dest": "/gtj-pax-banner.js"
     },
     {
       "src": "/gtj-world-dots.svg",
-      "headers": {"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*"},
+      "headers": {
+        "Cache-Control": "public, max-age=86400",
+        "Access-Control-Allow-Origin": "*"
+      },
       "dest": "/gtj-world-dots.svg"
     },
     {
       "src": "/gtj-logos/(.*)",
-      "headers": {"Cache-Control": "public, max-age=86400", "Access-Control-Allow-Origin": "*"},
+      "headers": {
+        "Cache-Control": "public, max-age=86400",
+        "Access-Control-Allow-Origin": "*"
+      },
       "dest": "/gtj-logos/$1"
     },
     {
       "src": "/gtj_consultants_globe.html",
-      "has": [{"type": "host", "value": "consultants.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "consultants.globaltradejobs.com"
+        }
+      ],
       "dest": "/gtj_consultants_globe.html"
     },
     {
       "src": "/firm/(.*)",
-      "has": [{"type": "host", "value": "consultants.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "consultants.globaltradejobs.com"
+        }
+      ],
       "dest": "/firm/index.html"
     },
     {
       "src": "/(.*)",
-      "has": [{"type": "host", "value": "consultants.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "consultants.globaltradejobs.com"
+        }
+      ],
       "dest": "/consultants/index.html"
     },
     {
       "src": "/gtj_globe.html",
-      "has": [{"type": "host", "value": "candidates.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "candidates.globaltradejobs.com"
+        }
+      ],
       "dest": "/gtj_globe.html"
     },
     {
       "src": "/candidate/(.*)",
-      "has": [{"type": "host", "value": "candidates.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "candidates.globaltradejobs.com"
+        }
+      ],
       "dest": "/candidate/index.html"
     },
     {
       "src": "/(.*)",
-      "has": [{"type": "host", "value": "candidates.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "candidates.globaltradejobs.com"
+        }
+      ],
       "dest": "/index.html"
     },
     {
       "src": "/gtj_network_globe.html",
-      "has": [{"type": "host", "value": "community.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "community.globaltradejobs.com"
+        }
+      ],
       "dest": "/gtj_network_globe.html"
     },
     {
       "src": "/(.*)",
-      "has": [{"type": "host", "value": "community.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "community.globaltradejobs.com"
+        }
+      ],
       "dest": "/community/index.html"
     },
     {
       "src": "/(.*)",
-      "has": [{"type": "host", "value": "courses.globaltradejobs.com"}],
+      "has": [
+        {
+          "type": "host",
+          "value": "courses.globaltradejobs.com"
+        }
+      ],
       "dest": "/courses/index.html"
     }
-  ]
+  ],
+  "functions": {
+    "api/job-map.js": {
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  }
 }
