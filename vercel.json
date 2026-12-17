@@ -117,16 +117,6 @@
       "dest": "/index.html"
     },
     {
-      "src": "/gtj_network_globe.html",
-      "has": [
-        {
-          "type": "host",
-          "value": "community.globaltradejobs.com"
-        }
-      ],
-      "dest": "/gtj_network_globe.html"
-    },
-    {
       "src": "/(.*)",
       "has": [
         {
@@ -134,7 +124,10 @@
           "value": "community.globaltradejobs.com"
         }
       ],
-      "dest": "/community/index.html"
+      "status": 301,
+      "headers": {
+        "Location": "https://globaltradejobs.com/job-map"
+      }
     },
     {
       "src": "/(.*)",
