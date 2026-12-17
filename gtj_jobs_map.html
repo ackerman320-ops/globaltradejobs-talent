@@ -256,6 +256,21 @@
   document.getElementById('pclose').onclick = closePanel;
 
   // ---------- map layers ----------
+  function navyBasemap() {
+    // Re-tint the free dark style to the navy look of the reference map
+    map.getStyle().layers.forEach(function (l) {
+      var id = l.id;
+      try {
+        if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#121a2b');
+        else if (id === 'water') map.setPaintProperty(id, 'fill-color', '#0a1120');
+        else if (l.type === 'fill') { map.setPaintProperty(id, 'fill-color', '#162036'); map.setPaintProperty(id, 'fill-opacity', 0.5); }
+        else if (l.type === 'line' && /water|river|stream|canal/.test(id)) map.setPaintProperty(id, 'line-color', '#0a1120');
+        else if (l.type === 'line' && /boundary|admin/.test(id)) map.setPaintProperty(id, 'line-color', '#3a4763');
+        else if (l.type === 'line') map.setPaintProperty(id, 'line-color', '#222d45');
+        else if (l.type === 'symbol') { map.setPaintProperty(id, 'text-color', '#9aa6bd'); map.setPaintProperty(id, 'text-halo-color', '#0a1120'); }
+      } catch (e) { /* layer without that property */ }
+    });
+  }
   function hideLowZoomClutter() {
     // Like the reference map: a clean dark globe when zoomed out, labels appear as you zoom in
     map.getStyle().layers.forEach(function (l) {
@@ -265,26 +280,14 @@
   }
   function addLayers() {
     map.addSource('jobs', { type: 'geojson', data: points });
-    // soft glow when zoomed out
-    map.addLayer({
-      id: 'jobs-heat', type: 'heatmap', source: 'jobs', maxzoom: 9,
-      paint: {
-        'heatmap-weight': 1,
-        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 1, 0.6, 8, 1.4],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 1, 10, 5, 22, 9, 30],
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'],
-          0, 'rgba(255,138,43,0)', 0.2, 'rgba(255,120,30,0.25)', 0.5, 'rgba(255,145,50,0.55)', 0.8, 'rgba(255,180,100,0.8)', 1, 'rgba(255,220,170,0.95)'],
-        'heatmap-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.85, 9, 0],
-      },
-    });
     // halo
     map.addLayer({
       id: 'jobs-glow', type: 'circle', source: 'jobs',
       paint: {
         'circle-color': '#ff8a2b',
-        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4, 5, 7, 10, 12, 14, 18],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 5, 5, 8, 10, 12, 14, 18],
         'circle-blur': 1,
-        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.35, 10, 0.45],
+        'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.28, 10, 0.4],
       },
     });
     // the light itself
@@ -365,7 +368,7 @@
     map.setProjection({ type: 'globe' });
     map.setSky({
       'sky-color': '#05070d',
-      'horizon-color': '#1a2a4d',
+      'horizon-color': '#22365f',
       'fog-color': '#0a1226',
       'sky-horizon-blend': 0.6,
       'horizon-fog-blend': 0.6,
@@ -376,6 +379,7 @@
 
   var dataReady = fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   map.on('load', function () {
+    navyBasemap();
     hideLowZoomClutter();
     dataReady.then(function (data) {
       all = data.jobs || [];
