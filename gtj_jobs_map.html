@@ -199,7 +199,7 @@
   }
   function matches(j, q) {
     if (!q) return true;
-    var hay = (j.t + ' ' + j.c + ' ' + j.cat + ' ' + j.p.map(function (p) { return p[2]; }).join(' ')).toLowerCase();
+    var hay = (j.t + ' ' + j.c + ' ' + j.p.map(function (p) { return p[2]; }).join(' ')).toLowerCase();
     return q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
   }
   function placesCount(jobs) {
