@@ -17,7 +17,8 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   try {
-    if (!memo || Date.now() - memo.at > SIX_HOURS) {
+    const fresh = /[?&]fresh=/.test(req.url || '');
+    if (fresh || !memo || Date.now() - memo.at > SIX_HOURS) {
       const data = await buildJobMap();
       memo = { at: Date.now(), body: JSON.stringify(data) };
     }
