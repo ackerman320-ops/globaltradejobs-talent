@@ -551,7 +551,12 @@
     requestAnimationFrame(tick);
   }
 
-  var dataReady = fetch(DATA_URL).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  // Ready-made file (rebuilt every 3 hours by a GitHub workflow) loads instantly;
+  // the live endpoint is only a fallback if that file is missing.
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); }
+  var dataReady = getJSON('/data/job-map.json')
+    .then(function (d) { if (!d || !d.jobs || !d.jobs.length) throw new Error('empty'); return d; })
+    .catch(function () { return getJSON(DATA_URL); });
   map.on('load', function () {
     navyBasemap();
     hideLowZoomClutter();

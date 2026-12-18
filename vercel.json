@@ -5,6 +5,13 @@
       "dest": "/api/job-map.js"
     },
     {
+      "src": "/data/job-map.json",
+      "headers": {
+        "Cache-Control": "public, max-age=300, s-maxage=600"
+      },
+      "dest": "/data/job-map.json"
+    },
+    {
       "src": "/jobs-map/?",
       "dest": "/gtj_jobs_map.html"
     },
